@@ -30,4 +30,11 @@ class CookieTest extends TestCase
         $this->assertIsInt($cookie->getExpires());
         $this->assertTrue($cookie->getSecure());
     }
+
+    public function testMatchesDomainEscapesPatternDelimiter()
+    {
+        $cookie = new SetCookie(['Domain' => 'example.com/foo']);
+
+        $this->assertTrue($cookie->matchesDomain('sub.example.com/foo'));
+    }
 }

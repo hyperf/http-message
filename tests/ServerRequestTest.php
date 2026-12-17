@@ -163,6 +163,38 @@ class ServerRequestTest extends TestCase
         $this->assertSame(null, $uri->getPort());
     }
 
+    public function testGetUriFromGlobalsHeaderHostPriorityOverServerAddr()
+    {
+        $swooleRequest = Mockery::mock(SwooleRequest::class);
+        $swooleRequest->shouldReceive('rawContent')->andReturn('');
+        $swooleRequest->header = ['host' => 'hyperf.example.com'];
+        $swooleRequest->server = [
+            'server_port' => 9501,
+            'server_addr' => '127.0.0.1',
+            'remote_addr' => '10.0.0.1',
+        ];
+        $request = Request::loadFromSwooleRequest($swooleRequest);
+        $uri = $request->getUri();
+
+        $this->assertSame('hyperf.example.com', $uri->getHost());
+        $this->assertSame(null, $uri->getPort());
+    }
+
+    public function testGetUriFromGlobalsServerAddrFallbackWhenNoHostHeader()
+    {
+        $swooleRequest = Mockery::mock(SwooleRequest::class);
+        $swooleRequest->shouldReceive('rawContent')->andReturn('');
+        $swooleRequest->header = [];
+        $swooleRequest->server = [
+            'server_port' => 9501,
+            'server_addr' => '192.168.1.100',
+        ];
+        $request = Request::loadFromSwooleRequest($swooleRequest);
+        $uri = $request->getUri();
+
+        $this->assertSame('192.168.1.100', $uri->getHost());
+    }
+
     #[Group('ParseHost')]
     public function testParseHost()
     {

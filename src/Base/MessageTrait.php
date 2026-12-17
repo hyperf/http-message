@@ -288,7 +288,7 @@ trait MessageTrait
      * is returned.
      *
      * Throws an Exception if the requested header does not exist. If
-     * the specific header field does not exist, returns null.
+     * the specific header field does not exist, returns an empty string.
      *
      * @param string $name name of header, like in getHeader()
      * @param string $wantedPart the wanted part, default is first, if null an array with all parts is returned
@@ -447,7 +447,7 @@ trait MessageTrait
         return $result;
     }
 
-    private function splitHeaderField($field, $wantedPart = null, $firstName = '0')
+    private function splitHeaderField(string $field, ?string $wantedPart = null, string $firstName = '0'): array|string
     {
         $wantedPart = strtolower($wantedPart ?? '');
         $firstName  = strtolower($firstName);
@@ -473,7 +473,7 @@ trait MessageTrait
                 }
                 return substr($matches[2][$key], 1, -1);
             }
-            return;
+            return '';
         }
 
         $split = [];

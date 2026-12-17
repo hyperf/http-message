@@ -43,6 +43,15 @@ class MessageTraitTest extends TestCase
         $this->assertSame('XMLHttpRequest', $request->getHeaderLine('X-Requested-With'));
     }
 
+    public function testGetHeaderFieldReturnsEmptyStringWhenPartIsMissing()
+    {
+        $request = new Request('GET', '/', [
+            'Content-Type' => 'application/json',
+        ]);
+
+        $this->assertSame('', $request->getHeaderField('Content-Type', 'charset'));
+    }
+
     public function testIsXmlHttpRequest()
     {
         $request = new ServerRequest('GET', '/', [
